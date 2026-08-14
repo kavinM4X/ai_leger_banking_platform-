@@ -1,0 +1,11 @@
+{
+  "name": "ledger-banking-ai-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "./start.sh",
+    "start": "./start.sh",
+    "backend": "cd fastapi_server && python3 -m uvicorn main:app --host 0.0.0.0 --port 5842 --reload",
+    "frontend": "cd client && npm run dev"
+  }
+}

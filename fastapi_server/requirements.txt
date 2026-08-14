@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+motor
+pymongo
+bcrypt
+chromadb
+google-generativeai
+python-dotenv
+requests
+pydantic

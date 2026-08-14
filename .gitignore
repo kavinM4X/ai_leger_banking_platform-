@@ -3,3 +3,14 @@ node_modules/
 server/.env
 python_rag/.env
 python_rag/venv/
+client/.env
+*.zip
+*.log
+backend_tunnel.log
+fastapi_server/.env
+fastapi_server/__pycache__/
+fastapi_server/server.log
+fastapi_server/chroma_data/
+client/dist/
+client/vite.log
+.DS_Store
