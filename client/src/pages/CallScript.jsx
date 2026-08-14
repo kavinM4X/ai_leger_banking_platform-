@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const CallScript = () => {
   const { customerId } = useParams();
@@ -14,7 +15,7 @@ const CallScript = () => {
 
   useEffect(() => {
     // Fetch customer and loan
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/customer/${customerId}`)
+    fetch(`${BACKEND_URL}/api/customer/${customerId}`)
       .then(res => res.json())
       .then(data => {
         if (data.success) {
@@ -34,7 +35,8 @@ const CallScript = () => {
     if (force) setScriptData(null);
     
     try {
-      const res = await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/collections/generate`, {
+      const res = await fetch(`${BACKEND_URL}/api/collections/generate`, {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ customerId: cust.customer_id, loanId: ln.loan_id })
@@ -57,7 +59,30 @@ const CallScript = () => {
 
   const copyScript = () => {
     if (formattedScript) {
-      navigator.clipboard.writeText(formattedScript);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(formattedScript);
+      } else {
+        // Fallback for non-secure contexts
+        const textArea = document.createElement("textarea");
+        textArea.value = formattedScript;
+        
+        // Avoid scrolling to bottom
+        textArea.style.top = "0";
+        textArea.style.left = "0";
+        textArea.style.position = "fixed";
+        
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          console.error('Fallback: Oops, unable to copy', err);
+        }
+        
+        document.body.removeChild(textArea);
+      }
     }
   };
 
@@ -139,7 +164,23 @@ const CallScript = () => {
       
       <div style={{ display: 'flex', gap: '10px' }}>
         <button className="btn ghost" onClick={() => generateScript(customer, loans[0], true)}>Regenerate</button>
-        <button className="btn" onClick={() => navigate('/rm/collections')}>Mark as Contacted</button>
+        <button className="btn" onClick={async () => {
+          try {
+            const res = await fetch(`${BACKEND_URL}/api/collections/contacted`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ customerId: customer.customer_id, loanId: loans[0].loan_id })
+            });
+            const result = await res.json();
+            if (result.success) {
+              navigate('/rm/collections');
+            } else {
+              setApiError(result.message || "Failed to mark as contacted.");
+            }
+          } catch (e) {
+            setApiError("Service unavailable. Please try again.");
+          }
+        }}>Mark as Contacted</button>
       </div>
     </>
   );

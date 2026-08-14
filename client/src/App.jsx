@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './pages/Login';
 import Shell from './components/Shell';
 import CustomerDashboard from './pages/CustomerDashboard';
+import LandingPage from './pages/LandingPage';
 
 import SpendingAnalytics from './pages/SpendingAnalytics';
 import FAQAssistant from './pages/FAQAssistant';
@@ -26,7 +27,8 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         
         {/* Customer Routes */}

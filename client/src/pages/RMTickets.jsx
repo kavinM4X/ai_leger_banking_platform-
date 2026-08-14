@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const RMTickets = () => {
   const [tickets, setTickets] = useState([]);
@@ -8,7 +9,7 @@ const RMTickets = () => {
   const navigate = useNavigate();
 
   const loadTickets = () => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/tickets`)
+    fetch(`${BACKEND_URL}/api/tickets`)
       .then(res => res.json())
       .then(resData => {
         if (resData.success) setTickets(resData.tickets);
@@ -21,7 +22,7 @@ const RMTickets = () => {
 
   const handleStartReview = async (ticketId) => {
     try {
-      await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/tickets/${ticketId}/status`, {
+      await fetch(`${BACKEND_URL}/api/tickets/${ticketId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: 'IN_REVIEW' })
@@ -34,7 +35,8 @@ const RMTickets = () => {
   const handleResolveTicket = async (ticketId) => {
     if (!rmResponse) return;
     try {
-      await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/tickets/${ticketId}/resolve`, {
+      await fetch(`${BACKEND_URL}/api/tickets/${ticketId}/resolve`, {
+
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rmResponse })

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../config/api';
 
 const Settings = () => {
   const role = localStorage.getItem('role');
@@ -22,7 +23,7 @@ const Settings = () => {
     setChanging(true);
     setPasswordMsg({ text: '', type: '' });
     try {
-      const res = await fetch('https://ledger-banking-ai-platform-backend.onrender.com/api/auth/password', {
+      const res = await fetch(`${BACKEND_URL}/api/auth/password`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: 'rm.kavin', oldPassword, newPassword })
@@ -47,7 +48,8 @@ const Settings = () => {
 
   useEffect(() => {
     if (!isRM && customerId) {
-      fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/customer/${customerId}`)
+      fetch(`${BACKEND_URL}/api/customer/${customerId}`)
+
         .then(res => res.json())
         .then(data => {
           if (data.success) {

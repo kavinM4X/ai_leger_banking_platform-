@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const CustomerDetails = () => {
   const { customerId } = useParams();
@@ -7,7 +8,8 @@ const CustomerDetails = () => {
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/customer/${customerId}`)
+    fetch(`${BACKEND_URL}/api/customer/${customerId}`)
+
       .then(res => res.json())
       .then(resData => {
         if (resData.success) {

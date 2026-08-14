@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const Login = () => {
   const [role, setRole] = useState('customer'); // 'customer' or 'rm'
@@ -22,7 +23,8 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const res = await fetch('https://ledger-banking-ai-platform-backend.onrender.com/api/auth/login', {
+      const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, password })

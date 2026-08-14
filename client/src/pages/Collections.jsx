@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const Collections = () => {
   const [data, setData] = useState(null);
@@ -9,7 +10,8 @@ const Collections = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/dashboard/rm`)
+    fetch(`${BACKEND_URL}/api/dashboard/rm`)
+
       .then(res => res.json())
       .then(resData => {
         if (resData.success) {

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { BACKEND_URL, PYTHON_RAG_URL } from '../config/api';
 
 const FAQAssistant = () => {
   const [chat, setChat] = useState([
@@ -15,7 +16,7 @@ const FAQAssistant = () => {
   const loadTickets = async () => {
     if (!customerId) return;
     try {
-      const res = await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/tickets/customer/${customerId}`);
+      const res = await fetch(`${BACKEND_URL}/api/tickets/customer/${customerId}`);
       const data = await res.json();
       if (data.success) setTickets(data.tickets);
     } catch(e) {}
@@ -39,7 +40,7 @@ const FAQAssistant = () => {
     setInput('');
 
     try {
-      const res = await fetch(`https://ledger-banking-ai-platform.onrender.com/api/ai/faq`, {
+      const res = await fetch(`${PYTHON_RAG_URL}/api/ai/faq`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question })
@@ -75,7 +76,8 @@ const FAQAssistant = () => {
   const handleRaiseTicket = async (question, msgIndex) => {
     setBusy(true);
     try {
-      const res = await fetch('https://ledger-banking-ai-platform-backend.onrender.com/api/tickets', {
+      const res = await fetch(`${BACKEND_URL}/api/tickets`, {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ customerId, question })
@@ -114,6 +116,17 @@ const FAQAssistant = () => {
     if (e.key === 'Enter') askFAQ(input);
   };
 
+  const renderFormattedText = (text) => {
+    if (!text) return null;
+    const parts = text.split(/(\*\*.*?\*\*)/g);
+    return parts.map((part, index) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={index}>{part.slice(2, -2)}</strong>;
+      }
+      return part;
+    });
+  };
+
   return (
     <>
       <div className="pagehead">
@@ -125,13 +138,13 @@ const FAQAssistant = () => {
         <div className="chatlog" ref={chatlogRef}>
           {chat.map((m, i) => (
             <div key={i} className={`msg ${m.who}`}>
-              {m.text}
+              {renderFormattedText(m.text)}
               {m.sources && m.sources.length > 0 && (
-                <div className="src" style={{ marginTop: '5px' }}>
-                  <strong>Sources:</strong>
-                  <ul style={{ margin: '5px 0 0 15px', padding: 0 }}>
+                <div className="src">
+                  <strong>SOURCES:</strong>
+                  <ul>
                     {m.sources.map((src, idx) => (
-                      <li key={idx}>{src.title}</li>
+                      <li key={idx}>{typeof src === 'string' ? src : (src.title || src.name || JSON.stringify(src))}</li>
                     ))}
                   </ul>
                 </div>

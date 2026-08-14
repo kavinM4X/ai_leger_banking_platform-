@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const CustomerDashboard = () => {
   const [customer, setCustomer] = useState(null);
@@ -11,7 +12,7 @@ const CustomerDashboard = () => {
   const customerId = localStorage.getItem('customerId');
 
   useEffect(() => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/customer/${customerId}`)
+    fetch(`${BACKEND_URL}/api/customer/${customerId}`)
       .then(res => res.json())
       .then(data => {
         if (data.success) {
@@ -20,7 +21,7 @@ const CustomerDashboard = () => {
       });
       
     // Fetch transactions for preview
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/transactions/${customerId}`)
+    fetch(`${BACKEND_URL}/api/transactions/${customerId}`)
       .then(res => res.json())
       .then(data => {
         if (data.success && data.txns) {
@@ -49,7 +50,7 @@ const CustomerDashboard = () => {
     }
 
     try {
-      await fetch('https://ledger-banking-ai-platform-backend.onrender.com/api/transactions', {
+      await fetch(`${BACKEND_URL}/api/transactions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -62,11 +63,11 @@ const CustomerDashboard = () => {
       });
 
       // Refetch data to update balance and transactions
-      const res = await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/customer/${customerId}`);
+      const res = await fetch(`${BACKEND_URL}/api/customer/${customerId}`);
       const data = await res.json();
       if (data.success) setCustomer(data.customer);
 
-      const txnRes = await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/transactions/${customerId}`);
+      const txnRes = await fetch(`${BACKEND_URL}/api/transactions/${customerId}`);
       if (txnRes.ok) {
         const txnData = await txnRes.json();
         if (txnData.success && txnData.txns) {

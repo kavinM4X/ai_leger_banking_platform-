@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { BACKEND_URL } from '../config/api';
 
 const CATS = ["Food", "Bills", "Shopping", "Travel", "Others", "Salary"];
 const CAT_COLORS = { Food: "#2F4B8C", Bills: "#B9852F", Shopping: "#3E7A56", Travel: "#B23B3B", Others: "#8891A6", Salary: "#3E7A56" };
@@ -10,7 +11,7 @@ const SpendingAnalytics = () => {
   const customerId = localStorage.getItem('customerId');
 
   useEffect(() => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/transactions/${customerId}`)
+    fetch(`${BACKEND_URL}/api/transactions/${customerId}`)
       .then(res => res.json())
       .then(resData => {
         if (resData.success) {
@@ -23,7 +24,8 @@ const SpendingAnalytics = () => {
     if (!data) return;
     setBriefLoading(true);
     try {
-      const res = await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/analytics/brief`, {
+      const res = await fetch(`${BACKEND_URL}/api/analytics/brief`, {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ customerId })
@@ -107,11 +109,23 @@ const SpendingAnalytics = () => {
             <p style={{ color: 'var(--red)' }}>⚠️ {briefText.error}</p>
           ) : (
             <div style={{ whiteSpace: 'pre-wrap' }}>
-              <p style={{ fontWeight: '500', marginBottom: '16px' }}>{briefText.greeting}</p>
-              <p style={{ marginBottom: '16px' }}>{briefText.spending_analysis}</p>
+              <p style={{ fontWeight: '500', marginBottom: '16px' }}>
+                {typeof briefText.greeting === 'string' ? briefText.greeting : JSON.stringify(briefText.greeting)}
+              </p>
+              <p style={{ marginBottom: '16px' }}>
+                {typeof briefText.spending_analysis === 'string' 
+                  ? briefText.spending_analysis 
+                  : (typeof briefText.spending_analysis === 'object' && briefText.spending_analysis !== null 
+                      ? Object.entries(briefText.spending_analysis).map(([k, v]) => `${k}:\n${typeof v === 'string' ? v : JSON.stringify(v)}`).join('\n\n') 
+                      : String(briefText.spending_analysis))}
+              </p>
               {briefText.anomaly_warning && (
                 <p style={{ color: 'var(--red)', marginTop: '8px', fontSize: '0.9em' }}>
-                  ⚠️ {briefText.anomaly_warning}
+                  ⚠️ {typeof briefText.anomaly_warning === 'string'
+                        ? briefText.anomaly_warning
+                        : (typeof briefText.anomaly_warning === 'object' && briefText.anomaly_warning !== null
+                            ? Object.entries(briefText.anomaly_warning).map(([k, v]) => `${k}:\n${typeof v === 'string' ? v : JSON.stringify(v)}`).join('\n\n')
+                            : String(briefText.anomaly_warning))}
                 </p>
               )}
             </div>

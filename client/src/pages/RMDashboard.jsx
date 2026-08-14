@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BACKEND_URL } from '../config/api';
 
 const RMDashboard = () => {
   const [data, setData] = useState(null);
@@ -12,7 +13,7 @@ const RMDashboard = () => {
   const [rmResponse, setRmResponse] = useState('');
 
   const loadDashboard = () => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/dashboard/rm`)
+    fetch(`${BACKEND_URL}/api/dashboard/rm`)
       .then(res => res.json())
       .then(resData => {
         if (resData.success) setData(resData);
@@ -20,7 +21,7 @@ const RMDashboard = () => {
   };
 
   const loadTickets = () => {
-    fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/tickets`)
+    fetch(`${BACKEND_URL}/api/tickets`)
       .then(res => res.json())
       .then(resData => {
         if (resData.success) setTickets(resData.tickets);
@@ -38,7 +39,8 @@ const RMDashboard = () => {
     if (!data || !data.top5) return;
     setBriefLoading(true);
     try {
-      const res = await fetch(`https://ledger-banking-ai-platform-backend.onrender.com/api/dashboard/rm/brief`, {
+      const res = await fetch(`${BACKEND_URL}/api/dashboard/rm/brief`, {
+
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ top5: data.top5 })
@@ -157,4 +159,3 @@ const RMDashboard = () => {
 };
 
 export default RMDashboard;
-
